@@ -1,53 +1,113 @@
 'use client';
 
-interface ProductProps {
-  product: {
-    id: number;
-    title: string;
-    price: number;
-    store_name: string;
-    description: string;
-  };
+import { useState } from 'react';
+import { Phone, MessageCircle, ChevronRight, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import type { Product } from '@/lib/api';
+
+interface ProductCardProps {
+  product: Product;
 }
 
-export default function ProductCard({ product }: ProductProps) {
+export default function ProductCard({ product }: ProductCardProps) {
+  const [showContact, setShowContact] = useState(false);
+
+  const whatsappNumber = product.contact_whatsapp || '56912345678';
+  const phoneNumber = product.contact_phone || whatsappNumber;
+  
+  const whatsappMessage = encodeURIComponent(
+    `Hola! Vi "${product.title}" en Vitrina Victoria y me interesa. Precio: $${product.price.toLocaleString('es-CL')}`
+  );
+  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
 
   return (
-    <div className="border rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 p-4 bg-white flex flex-col h-full border-gray-100">
-      {/* Contenedor de Imagen Temporal */}
-      <div className="w-full h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center text-gray-400 group relative overflow-hidden">
-        <span className="text-xs font-mono uppercase tracking-widest group-hover:scale-110 transition-transform">
-          Sin Imagen
-        </span>
-        <div className="absolute top-2 right-2 bg-blue-600 text-white text-[10px] px-2 py-1 rounded-full font-bold shadow-sm">
-          {product.store_name}
-        </div>
+    <article className="group relative bg-card rounded-lg overflow-hidden border border-border/40 hover:border-border transition-colors">
+      {/* Image */}
+      <div className="aspect-[4/3] bg-muted overflow-hidden">
+        {product.image ? (
+          <img
+            src={product.image}
+            alt={product.title}
+            className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-muted to-muted/50">
+            <span className="text-4xl font-light text-muted-foreground/30">
+              {product.title.charAt(0)}
+            </span>
+          </div>
+        )}
       </div>
 
-      <div className="flex-grow">
-        <h2 className="text-lg font-bold text-gray-800 leading-tight mb-2 line-clamp-1">
-          {product.title}
-        </h2>
-        <p className="text-gray-500 text-xs line-clamp-2 mb-4 italic">
-          {product.description || "Sin descripción disponible."}
-        </p>
-      </div>
-
-      <div className="mt-auto pt-4 border-t border-gray-50 flex justify-between items-center">
-        <div>
-          <p className="text-[10px] text-gray-400 uppercase font-bold">Precio</p>
-          <span className="text-xl font-black text-green-600">
+      {/* Content */}
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-2 mb-1">
+          <h3 className="font-medium text-foreground leading-tight line-clamp-1">
+            {product.title}
+          </h3>
+          <span className="text-primary font-semibold whitespace-nowrap">
             ${product.price.toLocaleString('es-CL')}
           </span>
         </div>
         
-        <button 
-          className="bg-orange-500 text-white p-2 rounded-lg hover:bg-orange-600 active:scale-95 transition-all shadow-md shadow-orange-100"
-          title="Añadir al carrito"
-        >
-          <span className="text-xl">🛒</span>
-        </button>
+        <p className="text-xs text-muted-foreground mb-3">
+          {product.store_name}
+        </p>
+
+        {product.description && (
+          <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+            {product.description}
+          </p>
+        )}
+
+        {/* Contact Actions */}
+        {!showContact ? (
+          <Button 
+            onClick={() => setShowContact(true)}
+            variant="outline"
+            size="sm"
+            className="w-full justify-between text-muted-foreground hover:text-foreground"
+          >
+            Consultar
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        ) : (
+          <div className="space-y-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">Contactar al vendedor</span>
+              <button 
+                onClick={() => setShowContact(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+            <div className="flex gap-2">
+              <Button 
+                asChild
+                size="sm"
+                className="flex-1 bg-[#25D366] hover:bg-[#22c55e] text-white"
+              >
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="w-4 h-4 mr-1.5" />
+                  WhatsApp
+                </a>
+              </Button>
+              <Button 
+                asChild
+                variant="outline"
+                size="sm"
+                className="flex-1"
+              >
+                <a href={`tel:${phoneNumber}`}>
+                  <Phone className="w-4 h-4 mr-1.5" />
+                  Llamar
+                </a>
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </article>
   );
 }
